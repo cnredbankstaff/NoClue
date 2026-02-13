@@ -2,7 +2,7 @@
 <html lang="en" class="h-full">
  <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
   <title>Survive The Fall</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="/_sdk/element_sdk.js"></script>
@@ -14,6 +14,10 @@
       margin: 0;
       padding: 0;
       overflow: hidden;
+      touch-action: none;
+      -webkit-user-select: none;
+      user-select: none;
+      -webkit-touch-callout: none;
     }
     
     .game-font {
@@ -45,47 +49,109 @@
     .float-animation {
       animation: float 2s ease-in-out infinite;
     }
+
+    /* Mobile controls */
+    .mobile-controls {
+      display: none;
+      gap: 20px;
+      justify-content: center;
+      margin-top: 20px;
+    }
+
+    .mobile-controls.active {
+      display: flex;
+    }
+
+    .control-btn {
+      width: 70px;
+      height: 70px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #10b981, #34d399);
+      border: 2px solid #10b981;
+      box-shadow: 0 0 10px #10b981;
+      color: #111827;
+      font-weight: bold;
+      font-size: 24px;
+      cursor: pointer;
+      touch-action: manipulation;
+      user-select: none;
+      transition: all 0.1s;
+      -webkit-user-select: none;
+    }
+
+    .control-btn:active {
+      transform: scale(0.9);
+      box-shadow: 0 0 20px #10b981;
+    }
+
+    @media (max-width: 768px) {
+      .text-5xl {
+        font-size: 2.5rem;
+      }
+      
+      .text-6xl {
+        font-size: 3rem;
+      }
+
+      .px-12 {
+        padding-left: 1.5rem;
+        padding-right: 1.5rem;
+      }
+
+      .py-4 {
+        padding-top: 0.75rem;
+        padding-bottom: 0.75rem;
+      }
+    }
   </style>
   <style>body { box-sizing: border-box; }</style>
   <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
  </head>
  <body class="h-full bg-gray-950 overflow-hidden">
-  <main id="game-container" class="w-full h-full flex items-center justify-center p-4"><!-- Start Screen -->
-   <div id="start-screen" class="text-center">
-    <h1 id="title-display" class="game-font text-5xl md:text-7xl font-black text-emerald-400 neon-text mb-8 float-animation">SURVIVE THE FALL</h1>
-    <div class="mb-12">
-     <div class="w-16 h-16 bg-emerald-400 mx-auto mb-4 neon-border border-2 border-emerald-400"></div>
-     <p class="text-gray-400 game-font text-sm">YOU</p>
+  <main id="game-container" class="w-full h-full flex flex-col items-center justify-center p-2 md:p-4"><!-- Start Screen -->
+   <div id="start-screen" class="text-center w-full h-full flex flex-col items-center justify-center">
+    <h1 id="title-display" class="game-font text-4xl md:text-7xl font-black text-emerald-400 neon-text mb-6 md:mb-8 float-animation">SURVIVE THE FALL</h1>
+    <div class="mb-8 md:mb-12">
+     <div class="w-12 h-12 md:w-16 md:h-16 bg-emerald-400 mx-auto mb-2 md:mb-4 neon-border border-2 border-emerald-400"></div>
+     <p class="text-gray-400 game-font text-xs md:text-sm">YOU</p>
     </div>
-    <div class="mb-12 space-y-4">
-     <p class="text-gray-300 game-font">Use <span class="text-yellow-400">← →</span> Arrow Keys to Move</p>
-     <p class="text-gray-300 game-font">Avoid the <span class="text-red-500">Red Enemies</span></p>
-     <p class="text-gray-300 game-font">Survive as long as you can!</p>
-    </div><button id="start-btn" class="game-font text-xl px-12 py-4 bg-emerald-500 hover:bg-emerald-400 text-gray-900 font-bold rounded-lg transition-all duration-300 hover:scale-110 neon-border border-2 border-emerald-400"> START GAME </button>
-    <p id="instruction-display" class="text-gray-500 game-font text-sm mt-6 pulse-text">Press SPACE to start</p>
-   </div><!-- Game Canvas -->
-   <canvas id="game-canvas" class="hidden rounded-lg"></canvas><!-- Game Over Screen -->
-   <div id="game-over-screen" class="hidden text-center">
-    <h2 class="game-font text-5xl md:text-6xl font-black text-red-500 neon-text mb-8">GAME OVER</h2>
-    <div class="mb-8 space-y-4">
-     <p class="text-gray-300 game-font text-xl">Final Score</p>
-     <p id="final-score" class="game-font text-6xl font-black text-emerald-400 neon-text">0</p>
+    <div class="mb-8 md:mb-12 space-y-2 md:space-y-4 px-4">
+     <p class="text-gray-300 game-font text-xs md:text-base">Use <span class="text-yellow-400">← →</span> or <span class="text-yellow-400">A/D</span> to Move</p>
+     <p class="text-gray-300 game-font text-xs md:text-base">Or tap <span class="text-yellow-400">buttons</span> on mobile</p>
+     <p class="text-gray-300 game-font text-xs md:text-base">Avoid the <span class="text-red-500">Red Enemies</span></p>
+     <p class="text-gray-300 game-font text-xs md:text-base">Survive as long as you can!</p>
+    </div><button id="start-btn" class="game-font text-lg md:text-xl px-8 md:px-12 py-3 md:py-4 bg-emerald-500 hover:bg-emerald-400 text-gray-900 font-bold rounded-lg transition-all duration-300 hover:scale-110 neon-border border-2 border-emerald-400"> START GAME </button>
+    <p id="instruction-display" class="text-gray-500 game-font text-xs md:text-sm mt-4 md:mt-6 pulse-text">Press SPACE or tap START</p>
+   </div><!-- Game Canvas Container -->
+   <div id="canvas-container" class="hidden w-full h-full flex flex-col items-center justify-center">
+    <canvas id="game-canvas" class="rounded-lg bg-gray-950 border-2 border-emerald-400"></canvas><!-- Mobile Controls -->
+    <div class="mobile-controls" id="mobile-controls"><button class="control-btn" id="left-btn">◀</button> <button class="control-btn" id="right-btn">▶</button>
     </div>
-    <div class="mb-8 space-y-2">
+   </div><!-- Game Over Screen -->
+   <div id="game-over-screen" class="hidden text-center w-full h-full flex flex-col items-center justify-center">
+    <h2 class="game-font text-4xl md:text-6xl font-black text-red-500 neon-text mb-6 md:mb-8">GAME OVER</h2>
+    <div class="mb-6 md:mb-8 space-y-2 md:space-y-4">
+     <p class="text-gray-300 game-font text-lg md:text-xl">Final Score</p>
+     <p id="final-score" class="game-font text-5xl md:text-6xl font-black text-emerald-400 neon-text">0</p>
+    </div>
+    <div class="mb-6 md:mb-8 space-y-1 md:space-y-2 text-sm md:text-base">
      <p class="text-gray-400 game-font">Level Reached: <span id="final-level" class="text-yellow-400">1</span></p>
      <p class="text-gray-400 game-font">Time Survived: <span id="final-time" class="text-cyan-400">0s</span></p>
-    </div><button id="restart-btn" class="game-font text-xl px-12 py-4 bg-emerald-500 hover:bg-emerald-400 text-gray-900 font-bold rounded-lg transition-all duration-300 hover:scale-110 neon-border border-2 border-emerald-400 mb-4"> PLAY AGAIN </button>
-    <p class="text-gray-500 game-font text-sm pulse-text">Press SPACE to restart</p>
+    </div><button id="restart-btn" class="game-font text-lg md:text-xl px-8 md:px-12 py-3 md:py-4 bg-emerald-500 hover:bg-emerald-400 text-gray-900 font-bold rounded-lg transition-all duration-300 hover:scale-110 neon-border border-2 border-emerald-400 mb-3 md:mb-4"> PLAY AGAIN </button>
+    <p class="text-gray-500 game-font text-xs md:text-sm pulse-text">Press SPACE or tap PLAY AGAIN</p>
    </div>
   </main>
   <script>
     // ============ CONFIGURATION ============
     const defaultConfig = {
       game_title: 'SURVIVE THE FALL',
-      start_instruction: 'Press SPACE to start'
+      start_instruction: 'Press SPACE or tap START'
     };
     
     let config = { ...defaultConfig };
+    
+    // ============ MOBILE DETECTION ============
+    const isMobile = () => window.innerWidth < 768;
     
     // ============ AUDIO SYSTEM ============
     const AudioSystem = {
@@ -211,11 +277,18 @@
       
       setupCanvas() {
         const container = document.getElementById('game-container');
-        const maxWidth = Math.min(container.clientWidth - 32, 800);
-        const maxHeight = Math.min(container.clientHeight - 32, 600);
         
-        this.canvas.width = maxWidth;
-        this.canvas.height = maxHeight;
+        if (isMobile()) {
+          // Mobile: use full available space with small margins
+          this.canvas.width = container.clientWidth - 16;
+          this.canvas.height = container.clientHeight - 140; // Account for mobile controls
+        } else {
+          // Desktop: use smaller constrained size
+          const maxWidth = Math.min(container.clientWidth - 32, 800);
+          const maxHeight = Math.min(container.clientHeight - 32, 600);
+          this.canvas.width = maxWidth;
+          this.canvas.height = maxHeight;
+        }
       },
       
       setupEventListeners() {
@@ -226,6 +299,24 @@
         // Button events
         document.getElementById('start-btn').addEventListener('click', () => this.startGame());
         document.getElementById('restart-btn').addEventListener('click', () => this.startGame());
+        
+        // Mobile controls
+        document.getElementById('left-btn').addEventListener('mousedown', () => this.keys.left = true);
+        document.getElementById('left-btn').addEventListener('mouseup', () => this.keys.left = false);
+        document.getElementById('left-btn').addEventListener('touchstart', (e) => { e.preventDefault(); this.keys.left = true; });
+        document.getElementById('left-btn').addEventListener('touchend', (e) => { e.preventDefault(); this.keys.left = false; });
+        
+        document.getElementById('right-btn').addEventListener('mousedown', () => this.keys.right = true);
+        document.getElementById('right-btn').addEventListener('mouseup', () => this.keys.right = false);
+        document.getElementById('right-btn').addEventListener('touchstart', (e) => { e.preventDefault(); this.keys.right = true; });
+        document.getElementById('right-btn').addEventListener('touchend', (e) => { e.preventDefault(); this.keys.right = false; });
+        
+        // Prevent accidental scrolling
+        document.addEventListener('touchmove', (e) => {
+          if (this.state === GameState.PLAYING) {
+            e.preventDefault();
+          }
+        }, { passive: false });
         
         // Window resize
         window.addEventListener('resize', () => {
@@ -296,7 +387,15 @@
         // Switch screens
         document.getElementById('start-screen').classList.add('hidden');
         document.getElementById('game-over-screen').classList.add('hidden');
-        this.canvas.classList.remove('hidden');
+        document.getElementById('canvas-container').classList.remove('hidden');
+        
+        // Show mobile controls if on mobile
+        const mobileControls = document.getElementById('mobile-controls');
+        if (isMobile()) {
+          mobileControls.classList.add('active');
+        } else {
+          mobileControls.classList.remove('active');
+        }
         
         // Start game loop
         this.state = GameState.PLAYING;
@@ -324,8 +423,9 @@
         
         // Render final frame with particles
         setTimeout(() => {
-          this.canvas.classList.add('hidden');
+          document.getElementById('canvas-container').classList.add('hidden');
           document.getElementById('game-over-screen').classList.remove('hidden');
+          document.getElementById('mobile-controls').classList.remove('active');
           
           // Update final stats
           const timeSurvived = Math.floor((Date.now() - this.startTime) / 1000);
@@ -569,35 +669,40 @@
       },
       
       drawUI() {
+        // Adapt text size for mobile
+        const isSmallScreen = isMobile();
+        const scoreFontSize = isSmallScreen ? 18 : 24;
+        const labelFontSize = isSmallScreen ? 12 : 16;
+        
         // Score
-        this.ctx.font = 'bold 24px Orbitron, monospace';
+        this.ctx.font = `bold ${scoreFontSize}px Orbitron, monospace`;
         this.ctx.fillStyle = '#ffffff';
         this.ctx.textAlign = 'left';
         this.ctx.shadowColor = '#ffffff';
         this.ctx.shadowBlur = 10;
-        this.ctx.fillText(`SCORE: ${this.score}`, 20, 40);
+        this.ctx.fillText(`SCORE: ${this.score}`, 15, 30);
         
         // Level
         this.ctx.fillStyle = '#facc15';
         this.ctx.shadowColor = '#facc15';
         this.ctx.textAlign = 'right';
-        this.ctx.fillText(`LEVEL ${this.level}`, this.canvas.width - 20, 40);
+        this.ctx.fillText(`LVL ${this.level}`, this.canvas.width - 15, 30);
         
         // Time
         const timeSurvived = Math.floor((Date.now() - this.startTime) / 1000);
         this.ctx.fillStyle = '#06b6d4';
         this.ctx.shadowColor = '#06b6d4';
-        this.ctx.font = 'bold 16px Orbitron, monospace';
+        this.ctx.font = `bold ${labelFontSize}px Orbitron, monospace`;
         this.ctx.textAlign = 'center';
-        this.ctx.fillText(`TIME: ${timeSurvived}s`, this.canvas.width / 2, 40);
+        this.ctx.fillText(`${timeSurvived}s`, this.canvas.width / 2, 30);
         
         // Level up progress bar
         const timeToNextLevel = 10000;
         const progress = (Date.now() - this.lastLevelUpTime) / timeToNextLevel;
-        const barWidth = 150;
+        const barWidth = isSmallScreen ? 100 : 150;
         const barHeight = 6;
         const barX = this.canvas.width / 2 - barWidth / 2;
-        const barY = 50;
+        const barY = 40;
         
         this.ctx.shadowBlur = 0;
         this.ctx.fillStyle = 'rgba(255, 255, 255, 0.2)';
@@ -675,5 +780,5 @@
     // Initialize game
     Game.init();
   </script>
- <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9cd808bf521e7280',t:'MTc3MTAyNDU5My4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9cd82b3d46f77539',t:'MTc3MTAyNjAwNi4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
 </html>
